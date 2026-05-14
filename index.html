@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>究極のどっち派投票 🐾</title>
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff7675;
+            --cat-color: #fab1a0;
+            --dog-color: #74b9ff;
+            --custom-color: #55efc4;
+            --bg: #fff9f9;
+            --card-bg: #ffffff;
+            --text-main: #4b4b4b;
+        }
+
+        body {
+            font-family: 'Zen Maru Gothic', sans-serif;
+            background-color: var(--bg);
+            background-image: radial-gradient(#ffeaa7 10%, transparent 10%);
+            background-size: 30px 30px;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: var(--text-main);
+        }
+
+        .container {
+            background: var(--card-bg);
+            padding: 3rem 2rem;
+            border-radius: 40px;
+            border: 8px solid #ff7675;
+            box-shadow: 15px 15px 0px #fab1a0;
+            width: 90%;
+            max-width: 480px;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            color: #d63031;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 0px #ffeaa7;
+            font-weight: 900;
+        }
+
+        .subtitle {
+            color: #636e72;
+            margin-bottom: 2.5rem;
+            font-weight: 700;
+        }
+
+        .vote-btns {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        button {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.2rem;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 6px 0px rgba(0,0,0,0.1);
+        }
+
+        button:hover {
+            transform: scale(1.1) rotate(2deg);
+            box-shadow: 0 8px 0px rgba(0,0,0,0.1);
+        }
+
+        button:active {
+            transform: scale(0.95);
+            box-shadow: 0 2px 0px rgba(0,0,0,0.1);
+        }
+
+        .btn-cat { background: var(--cat-color); color: #fff; border-bottom: 5px solid #e17055; }
+        .btn-dog { background: var(--dog-color); color: #fff; border-bottom: 5px solid #0984e3; }
+
+        .custom-box {
+            display: flex;
+            background: #fff;
+            padding: 8px;
+            border-radius: 30px;
+            margin-bottom: 2.5rem;
+            border: 4px solid #55efc4;
+            box-shadow: 0 4px 0px #00b894;
+        }
+
+        .custom-box input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 10px 15px;
+            outline: none;
+            font-size: 1.1rem;
+            font-family: 'Zen Maru Gothic', sans-serif;
+            font-weight: 700;
+        }
+
+        .btn-add {
+            background: #55efc4;
+            color: #fff;
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-weight: 900;
+            border-bottom: 4px solid #00b894;
+        }
+
+        .results {
+            text-align: left;
+            background: #fffdf0;
+            padding: 2rem;
+            border-radius: 30px;
+            border: 3px dashed #ff7675;
+        }
+
+        .results h3 {
+            margin-top: 0;
+            color: #d63031;
+            text-align: center;
+            font-size: 1.5rem;
+        }
+
+        .result-row {
+            margin-bottom: 20px;
+        }
+
+        .label-group {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-weight: 900;
+            color: #2d3436;
+        }
+
+        .progress-bg {
+            background: #ffeaa7;
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid #fdcb6e;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff7675, #fab1a0);
+            width: 0%;
+            transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* 演出エリア */
+        #meme-view {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 100;
+            background: white;
+            padding: 30px;
+            border-radius: 40px;
+            border: 10px solid #ffeaa7;
+            box-shadow: 0 0 0 100vw rgba(214, 48, 49, 0.2);
+            display: none;
+            text-align: center;
+            max-width: 85%;
+        }
+
+        #meme-view img {
+            max-width: 100%;
+            max-height: 280px;
+            border-radius: 30px;
+            border: 5px solid #fab1a0;
+        }
+
+        .meme-msg {
+            font-size: 1.8rem;
+            font-weight: 900;
+            margin-top: 20px;
+            color: #d63031;
+            line-height: 1.4;
+        }
+
+        .close-btn {
+            margin-top: 20px;
+            background: #fd79a8;
+            color: white;
+            padding: 12px 30px;
+            font-size: 1rem;
+            border-radius: 20px;
+            border-bottom: 4px solid #e84393;
+        }
+
+        /* 紙吹雪アニメーション */
+        .confetti {
+            position: fixed;
+            width: 15px;
+            height: 15px;
+            background: #f00;
+            top: -20px;
+            z-index: 99;
+            border-radius: 50% 0 50% 0;
+            animation: fall 3s linear forwards;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(720deg); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🐾 究極のどっち派？ 🐾</h1>
+    <p class="subtitle">あなたの一票が世界を変える（かも）</p>
+
+    <div class="vote-btns">
+        <button class="btn-cat" onclick="castVote('ねこ')">ねこ派 🐱</button>
+        <button class="btn-dog" onclick="castVote('いぬ')">いぬ派 🐶</button>
+    </div>
+
+    <div class="custom-box">
+        <input type="text" id="custom-input" placeholder="それ以外なら入力...">
+        <button class="btn-add" onclick="addCustom()">投票</button>
+    </div>
+
+    <div class="results" id="result-display">
+        <!-- JSで描画 -->
+    </div>
+</div>
+
+<!-- ポップアップ演出 -->
+<div id="meme-view">
+    <div id="meme-container"></div>
+    <div class="meme-msg" id="meme-msg"></div>
+    <button class="close-btn" onclick="closeMeme()">閉じる</button>
+</div>
+
+<script>
+    // サーバーからデータを取得してUIを更新
+    async function updateUI() {
+        const display = document.getElementById('result-display');
+        display.innerHTML = '<h3>現在の勢力図</h3>';
+        
+        try {
+            const response = await fetch('/votes');
+            const data = await response.json();
+            
+            // オブジェクト形式に変換（集計用）
+            const votesMap = {};
+            data.forEach(item => {
+                votesMap[item.option] = item.count;
+            });
+
+            const total = Object.values(votesMap).reduce((a, b) => a + b, 0);
+
+            // データの表示
+            if (data.length === 0) {
+                display.innerHTML += '<p style="text-align:center">まだ投票がありません。一番乗りで投票しよう！</p>';
+                return;
+            }
+
+            data.forEach(item => {
+                const percent = total === 0 ? 0 : (item.count / total) * 100;
+                const row = document.createElement('div');
+                row.className = 'result-row';
+                row.innerHTML = `
+                    <div class="label-group"><span>${item.option}</span><span>${item.count} 票 (${Math.round(percent)}%)</span></div>
+                    <div class="progress-bg"><div class="progress-fill" style="width: ${percent}%"></div></div>
+                `;
+                display.appendChild(row);
+            });
+        } catch (err) {
+            console.error('データの取得に失敗しました:', err);
+            display.innerHTML += '<p style="text-align:center; color:red">データの取得に失敗しました</p>';
+        }
+    }
+
+    // 投票をサーバーに送信
+    async function castVote(choice) {
+        try {
+            const response = await fetch('/vote', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ option_name: choice })
+            });
+
+            if (response.ok) {
+                updateUI();
+                celebrate(choice);
+            } else {
+                alert('投票に失敗しました');
+            }
+        } catch (err) {
+            console.error('投票エラー:', err);
+            alert('接続エラーが発生しました');
+        }
+    }
+
+    function addCustom() {
+        const input = document.getElementById('custom-input');
+        const val = input.value.trim();
+        if (val) {
+            castVote(val);
+            input.value = '';
+        }
+    }
+
+    function celebrate(choice) {
+        const view = document.getElementById('meme-view');
+        const container = document.getElementById('meme-container');
+        const msg = document.getElementById('meme-msg');
+
+        // 絵文字なしの判定用
+        const clean = choice.replace(/[^\w\s\u3040-\u309f\u30a0-\u30ff\uff00-\uff9f\u4e00-\u9faf]/g, '').trim();
+        
+        // 非常に安定した画像リンク（固定の選択肢用）
+        const presetUrls = {
+            'ねこ': 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=500&auto=format&fit=crop',
+            'いぬ': 'https://images.unsplash.com/photo-1517849845537-4d257902454a?w=500&auto=format&fit=crop'
+        };
+
+        const targetUrl = presetUrls[clean] || `https://source.unsplash.com/featured/?${encodeURIComponent(clean)}`;
+        
+        container.innerHTML = `<img src="${targetUrl}" alt="${choice}" onerror="this.src='https://images.unsplash.com/photo-1518791841217-8f162f1e1131?w=500&auto=format&fit=crop'">`;
+        msg.textContent = `🎉 ${choice}に投票しました！ 🎉`;
+        view.style.display = 'block';
+
+        for(let i=0; i<50; i++) {
+            createConfetti();
+        }
+    }
+
+    function closeMeme() {
+        document.getElementById('meme-view').style.display = 'none';
+    }
+
+    function createConfetti() {
+        const c = document.createElement('div');
+        c.className = 'confetti';
+        c.style.left = Math.random() * 100 + 'vw';
+        c.style.backgroundColor = `hsl(${Math.random() * 360}, 70%, 60%)`;
+        c.style.animationDuration = (Math.random() * 2 + 1) + 's';
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 3000);
+    }
+
+    // 初回読み込み
+    updateUI();
+</script>
+
+</body>
+</html>
